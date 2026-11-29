@@ -1,0 +1,87 @@
+# Builds NickelDrop for the Kobo: the program, and the add-on for both kinds of firmware.
+#   the program: nickeldrop (32-bit ARM Linux, static)
+#   Qt 6 (firmware 5.18 and 6.x): nickeldrop-Kobo.tgz
+#   Qt 5 (firmware 4.23 up to 5.0): nickeldrop-KoboRoot.tgz
+# Every push builds them (the files are kept with the run). A tag like v0.4.6 also makes a
+# release with the files, which the NickelDrop site publishes.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: nickeldrop/go.mod
+          cache-dependency-path: nickeldrop/go.sum
+      - name: Check
+        working-directory: nickeldrop
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; echo "Run gofmt on these."; exit 1; }
+          go vet ./...
+      - name: Build
+        run: sh build.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nickeldrop
+          path: dist/nickeldrop
+          if-no-files-found: error
+
+  addon:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qt: 6
+            package: Kobo
+          - qt: 5
+            package: KoboRoot
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build (Qt ${{ matrix.qt }})
+        run: sh mod/build.sh ${{ matrix.qt }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: nickeldrop-${{ matrix.package }}
+          path: |
+            dist/nickeldrop-${{ matrix.package }}.tgz
+            dist/nickeldrop-version
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [program, addon]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Check the version matches the tag
+        run: |
+          v=$(sed -n 's/^\tversion *= *"\(.*\)"/\1/p' nickeldrop/main.go)
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "main.go says $v, the tag is $GITHUB_REF_NAME"; exit 1; }
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum nickeldrop nickeldrop-Kobo.tgz nickeldrop-KoboRoot.tgz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --title "NickelDrop ${GITHUB_REF_NAME#v} (add-on $(cat nickeldrop-version))" \
+            --notes "Install it with the web installer: https://nickel-drop.github.io/install.html" \
+            nickeldrop nickeldrop-Kobo.tgz nickeldrop-KoboRoot.tgz nickeldrop-version SHA256SUMS
