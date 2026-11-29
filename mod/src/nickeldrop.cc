@@ -637,7 +637,7 @@ private:
             for (const QJsonValue &v : waiting) {
                 const QJsonObject o = v.toObject();
                 const Link link{o.value("id").toString(), o.value("title").toString(), o.value("url").toString(),
-                                QString(), o.value("from").toString(), o.value("left").toString()};
+                                o.value("from").toString(), o.value("left").toString()};
                 QString detail = address_text(link.url);
                 if (!link.from.isEmpty()) detail += " · from " + link.from;
                 if (!link.left.isEmpty()) detail += " · " + link.left;
