@@ -2,7 +2,7 @@
 
 # NickelDrop for Kobo
 
-**Send books, articles and links to your Kobo e-reader from any browser.**
+**Send books, articles and links to your Kobo e-reader from any browser, and books from calibre.**
 
 [![Open NickelDrop](https://img.shields.io/badge/OPEN_NICKELDROP-nickel--drop.github.io-2b6cb0?style=for-the-badge)](https://nickel-drop.github.io)
 
@@ -14,6 +14,7 @@
 [Install](https://nickel-drop.github.io/install.html) &nbsp;|&nbsp;
 [Releases](https://github.com/nickel-drop/nickeldrop/releases) &nbsp;|&nbsp;
 [Relay](https://github.com/nickel-drop/relay) &nbsp;|&nbsp;
+[calibre plugin](https://github.com/nickel-drop/calibre-plugin) &nbsp;|&nbsp;
 [Add-on docs](mod/README.md)
 
 </div>
@@ -37,6 +38,13 @@ Use the web installer, in Chrome or Edge on a computer:
 It takes the files from this repository's
 [releases](https://github.com/nickel-drop/nickeldrop/releases) and checks each one before
 writing it.
+
+## Ways to send
+
+| From | How |
+|---|---|
+| **A browser**, on a computer or phone | Open <https://nickel-drop.github.io> and connect with the code the Kobo shows. |
+| **calibre** 8.0 or later | The [NickelDrop plugin for calibre](https://github.com/nickel-drop/calibre-plugin) adds **Send to Kobo**, with calibre's covers and titles, and turns EPUB into KEPUB. It connects with a code too. |
 
 ## Supported Kobos
 
